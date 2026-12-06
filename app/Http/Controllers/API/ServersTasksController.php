@@ -77,9 +77,10 @@ class ServersTasksController extends AuthController
      */
     public function update(ServerTaskUpdateRequest $request, Server $server, ServerTask $serverTask)
     {
-        $fields = $request->all();
+        $fields = $request->only(['command', 'repeat', 'repeat_period', 'execute_date']);
 
         $this->authorize('server-tasks', $server);
+        abort_if($serverTask->server_id !== $server->id, Response::HTTP_NOT_FOUND);
         $this->commandAuthorize($fields['command'], $server);
 
         $fields['execute_date'] = $this->convertDateToUTC($fields['execute_date']);
@@ -99,6 +100,7 @@ class ServersTasksController extends AuthController
     public function destroy(Server $server, ServerTask $serverTask)
     {
         $this->authorize('server-tasks', $server);
+        abort_if($serverTask->server_id !== $server->id, Response::HTTP_NOT_FOUND);
 
         $serverTask->delete();
         return response()->json(['message' => 'success'], Response::HTTP_OK);
